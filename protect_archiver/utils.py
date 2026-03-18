@@ -18,14 +18,7 @@ def json_encode(obj: Any) -> Any:
 
 # return time difference between given date_time_object and next full hour
 def diff_round_up_to_full_hour(date_time_object: datetime) -> datetime:
-    if date_time_object.minute != 0 or date_time_object.second != 0:
-        return date_time_object.replace(
-            second=0, microsecond=0, minute=0, hour=date_time_object.hour
-        ) + timedelta(hours=1, minutes=0)
-    else:
-        return date_time_object.replace(
-            second=0, microsecond=0, minute=0, hour=date_time_object.hour
-        ) + timedelta(hours=0, minutes=0)
+    pass
 
 
 # return time difference between given date_time_object and past full hour
