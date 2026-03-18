@@ -11,77 +11,37 @@ from protect_archiver.downloader import Downloader
 
 
 class ProtectClient:
-    def __init__(
-        self,
-        address: str = Config.ADDRESS,
-        port: int = Config.PORT,
-        protocol: str = Config.PROTOCOL,
-        username: str = Config.USERNAME,
-        password: Optional[str] = Config.PASSWORD,
-        verify_ssl: bool = Config.VERIFY_SSL,
-        not_unifi_os: bool = False,
-        # use_unsafe_cookie_jar: bool = Config.USE_UNSAFE_COOKIE_JAR,
-        ignore_failed_downloads: bool = Config.IGNORE_FAILED_DOWNLOADS,
-        download_wait: int = Config.DOWNLOAD_WAIT,
-        use_subfolders: bool = Config.USE_SUBFOLDERS,
-        skip_existing_files: bool = Config.SKIP_EXISTING_FILES,
-        destination_path: str = Config.DESTINATION_PATH,
-        touch_files: bool = Config.TOUCH_FILES,
-        # aka read_timeout - time to wait until a socket read response happens
-        download_timeout: float = Config.DOWNLOAD_TIMEOUT,
-        use_utc_filenames: bool = Config.USE_UTC_FILENAMES,
-    ) -> None:
-        self.protocol = protocol
+    def __init__(self, address: str=Config.ADDRESS, port: int=Config.PORT,
+        protocol: str=Config.PROTOCOL, username: str=Config.USERNAME, password:
+        Optional[str]=Config.PASSWORD, verify_ssl: bool=Config.VERIFY_SSL,
+        not_unifi_os: bool=False, ignore_failed_downloads: bool=Config.
+        IGNORE_FAILED_DOWNLOADS, download_wait: int=Config.DOWNLOAD_WAIT,
+        use_subfolders: bool=Config.USE_SUBFOLDERS, skip_existing_files: bool=
+        Config.SKIP_EXISTING_FILES, destination_path: str=Config.
+        DESTINATION_PATH, touch_files: bool=Config.TOUCH_FILES,
+        download_timeout: float=Config.DOWNLOAD_TIMEOUT, use_utc_filenames:
+        bool=Config.USE_UTC_FILENAMES) ->None:
+    
         self.address = address
-        self.port = port if port is not None else 7443 if not_unifi_os else 443
-        self.not_unifi_os = not_unifi_os
+        self.port = port
+        self.protocol = protocol
         self.username = username
         self.password = password
         self.verify_ssl = verify_ssl
-
+        self.not_unifi_os = not_unifi_os
         self.ignore_failed_downloads = ignore_failed_downloads
         self.download_wait = download_wait
-        self.download_timeout = download_timeout
         self.use_subfolders = use_subfolders
         self.skip_existing_files = skip_existing_files
+        self.destination_path = destination_path
         self.touch_files = touch_files
+        self.download_timeout = download_timeout
         self.use_utc_filenames = use_utc_filenames
-
-        self.destination_path = path.abspath(destination_path)
-
-        self.files_downloaded = 0
-        self.bytes_downloaded = 0
-        self.files_skipped = 0
-        self.files_failed = 0
-        self.max_retries = 3
-
-        self._access_key = None
-        self._api_token = None
-
+    
         if not_unifi_os:
-            self.port = 7443
-            self.base_path = "/api"
-
-            assert self.password
-            self.session: Any = LegacyClient(
-                self.protocol,
-                self.address,
-                self.port,
-                self.username,
-                self.password,
-                self.verify_ssl,
-            )
+            self.session = LegacyClient(address, port, protocol, username, password, verify_ssl)
         else:
-            self.port = 443
-            assert self.password
-            self.session = UniFiOSClient(
-                self.protocol,
-                self.address,
-                self.port,
-                self.username,
-                self.password,
-                self.verify_ssl,
-            )
+            self.session = UniFiOSClient(address, port, protocol, username, password, verify_ssl)
 
     def get_camera_list(self) -> List[Any]:
         return Downloader.get_camera_list(self.session)
