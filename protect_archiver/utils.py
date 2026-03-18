@@ -52,15 +52,6 @@ def calculate_intervals(
         yield start, end - timedelta(milliseconds=1)  # yield everything at once
         return  # exit early
 
-    # if true, disable alignment to absolute hours
-    if disable_alignment:
-        # divide total duration by 60 min, yield 1-hour segments
-        for _ in range(int((end - start).seconds / 3600)):
-            yield start, start + timedelta(minutes=59, seconds=59, milliseconds=999)
-            start = start + timedelta(hours=1)
-        yield start, end - timedelta(milliseconds=1)  # yield remaining segment
-        return  # exit early
-
     #####
     # if none of the options above were used, calculate 1-hour segments and align them with absolute hours
     #####
@@ -86,10 +77,6 @@ def calculate_intervals(
     for _ in range(int((end - start).total_seconds() / 3600)):
         yield start, start + timedelta(minutes=59, seconds=59, milliseconds=999)
         start = start + timedelta(minutes=60)  # update start time
-
-    # if end is not on full hour, yield remaining segment
-    if end_diff_to_past_full_hour.seconds != 0:
-        yield start, original_end - timedelta(milliseconds=1)
 
 
 def format_bytes(size: int) -> str:
