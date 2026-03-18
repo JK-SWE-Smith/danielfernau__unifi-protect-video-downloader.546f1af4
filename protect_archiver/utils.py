@@ -104,10 +104,19 @@ def format_bytes(size: int) -> str:
 
 
 def make_camera_name_fs_safe(camera: Camera) -> str:
-    return (
-        "".join([c for c in camera.name if c.isalpha() or c.isdigit() or c == " "]).rstrip()
-        + f" ({str(camera.id)[-4:]})"
-    )
+    """Make camera name safe for use in file system paths."""
+    # Get the camera name
+    camera_name = camera.name
+    
+    # Characters that are invalid in file system names on Windows/Unix
+    invalid_chars = ['/', '\\', ':', '*', '?', '"', '<', '>', '|']
+    
+    # Replace invalid characters with underscores
+    safe_name = camera_name
+    for char in invalid_chars:
+        safe_name = safe_name.replace(char, '_')
+    
+    return safe_name
 
 
 def print_download_stats(client: Any) -> None:
