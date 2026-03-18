@@ -96,7 +96,6 @@ def format_bytes(size: int) -> str:
     # 2**10 = 1024
     power = 2**10
     n = 0
-    power_labels = {0: "", 1: "k", 2: "m", 3: "g", 4: "t"}
     while size > power:
         size //= power
         n += 1
