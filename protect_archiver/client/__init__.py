@@ -34,13 +34,11 @@ class ProtectClient:
         self.protocol = protocol
         self.address = address
         self.port = port if port is not None else 7443 if not_unifi_os else 443
-        self.not_unifi_os = not_unifi_os
         self.username = username
         self.password = password
         self.verify_ssl = verify_ssl
 
         self.ignore_failed_downloads = ignore_failed_downloads
-        self.download_wait = download_wait
         self.download_timeout = download_timeout
         self.use_subfolders = use_subfolders
         self.skip_existing_files = skip_existing_files
@@ -53,14 +51,12 @@ class ProtectClient:
         self.bytes_downloaded = 0
         self.files_skipped = 0
         self.files_failed = 0
-        self.max_retries = 3
 
         self._access_key = None
         self._api_token = None
 
         if not_unifi_os:
             self.port = 7443
-            self.base_path = "/api"
 
             assert self.password
             self.session: Any = LegacyClient(
@@ -74,14 +70,6 @@ class ProtectClient:
         else:
             self.port = 443
             assert self.password
-            self.session = UniFiOSClient(
-                self.protocol,
-                self.address,
-                self.port,
-                self.username,
-                self.password,
-                self.verify_ssl,
-            )
 
     def get_camera_list(self) -> List[Any]:
         return Downloader.get_camera_list(self.session)
