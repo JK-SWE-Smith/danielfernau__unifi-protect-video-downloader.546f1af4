@@ -11,7 +11,6 @@ from protect_archiver.dataclasses import Camera
 
 
 def get_camera_list(session: Any) -> List[Camera]:
-    cameras_uri = f"{session.authority}{session.base_path}/cameras"
 
     response = (
         requests.get(
