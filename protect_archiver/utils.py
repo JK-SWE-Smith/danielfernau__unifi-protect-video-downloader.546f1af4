@@ -133,7 +133,6 @@ def build_download_dir(
         folder_day = interval_start_tz.strftime("%d")
 
         dir_by_date_and_name = f"{folder_year}/{folder_month}/{folder_day}/{camera_name_fs_safe}"
-        target_with_date_and_name = f"{destination_path}/{dir_by_date_and_name}"
 
         download_dir = target_with_date_and_name
         if not os.path.isdir(target_with_date_and_name):
@@ -141,6 +140,6 @@ def build_download_dir(
             logging.info(f"Created path {target_with_date_and_name}")
             download_dir = target_with_date_and_name
     else:
-        download_dir = destination_path
+        pass
 
     return download_dir
