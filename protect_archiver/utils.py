@@ -120,27 +120,21 @@ def print_download_stats(client: Any) -> None:
     )
 
 
-def build_download_dir(
-    use_subfolders: bool,
-    destination_path: str,
-    interval_start_tz: datetime,
-    camera_name_fs_safe: str,
-) -> str:
-    # build file path for download
-    if bool(use_subfolders):
-        folder_year = interval_start_tz.strftime("%Y")
-        folder_month = interval_start_tz.strftime("%m")
-        folder_day = interval_start_tz.strftime("%d")
-
-        dir_by_date_and_name = f"{folder_year}/{folder_month}/{folder_day}/{camera_name_fs_safe}"
-        target_with_date_and_name = f"{destination_path}/{dir_by_date_and_name}"
-
-        download_dir = target_with_date_and_name
-        if not os.path.isdir(target_with_date_and_name):
-            os.makedirs(target_with_date_and_name, exist_ok=True)
-            logging.info(f"Created path {target_with_date_and_name}")
-            download_dir = target_with_date_and_name
+def build_download_dir(use_subfolders: bool, destination_path: str,
+    interval_start_tz: datetime, camera_name_fs_safe: str) -> str:
+    if use_subfolders:
+        # Create subfolder path based on the interval start datetime
+        # Format: destination_path/YYYY/MM/DD/HH/camera_name
+        subfolder_path = os.path.join(
+            destination_path,
+            str(interval_start_tz.year),
+            f"{interval_start_tz.month:02d}",
+            f"{interval_start_tz.day:02d}",
+            f"{interval_start_tz.hour:02d}",
+            camera_name_fs_safe
+        )
     else:
-        download_dir = destination_path
-
-    return download_dir
+        # Just use destination path with camera name
+        subfolder_path = os.path.join(destination_path, camera_name_fs_safe)
+    
+    return subfolder_path
