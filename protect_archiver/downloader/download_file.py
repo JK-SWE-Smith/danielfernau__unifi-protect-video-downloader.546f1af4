@@ -79,6 +79,41 @@ def download_file(client: Any, query: str, filename: str) -> None:
             # write file to disk if response.status_code is 200,
             # otherwise log error and then either exit or skip the download
             if response.status_code != 200:
+                total_bytes = int(response.headers.get("content-length") or 0)
+                cur_bytes = 0
+                if not total_bytes:
+                    # skip download if remote file is smaller than 300b
+                    if total_bytes < 300:
+                        logging.warning(
+                            "File is smaller than 300 bytes (empty video clip) - skipping download"
+                        )
+                        client.files_skipped += 1
+                        return
+
+                    with open(filename, "wb") as fp:
+                        for chunk in response.iter_content(None):
+                            cur_bytes += len(chunk)
+                            fp.write(chunk)
+                            # TODO
+                            # done = int(50 * cur_bytes / total_bytes)
+                            # sys.stdout.write("\r[%s%s] %sps" % ('=' * done, ' ' * (50-done),
+                            #   format_bytes(cur_bytes//(time.monotonic() - start))))
+                            # print('')
+                else:
+                    with open(filename, "wb") as fp:
+                        content = response.content
+                        cur_bytes = len(content)
+                        total_bytes = cur_bytes
+                        fp.write(content)
+
+                elapsed = time.monotonic() - start
+                logging.info(
+                    f"Download successful after {int(elapsed)}s ({format_bytes(cur_bytes)}, "
+                    f"{format_bytes(int(cur_bytes // elapsed))}ps)"
+                )
+                client.files_downloaded += 1
+                client.bytes_downloaded += cur_bytes
+            else:
                 try:
                     data = json.loads(response.content)
                     error_message = data.get("error") or data or "(no information available)"
@@ -99,43 +134,6 @@ def download_file(client: Any, query: str, filename: str) -> None:
                 # raise cls(
                 #     f"Download failed with status {response.status_code} {response.reason}:\n{error_message}"
                 # )
-
-            else:
-                total_bytes = int(response.headers.get("content-length") or 0)
-                cur_bytes = 0
-                if not total_bytes:
-                    with open(filename, "wb") as fp:
-                        content = response.content
-                        cur_bytes = len(content)
-                        total_bytes = cur_bytes
-                        fp.write(content)
-
-                else:
-                    # skip download if remote file is smaller than 300b
-                    if total_bytes < 300:
-                        logging.warning(
-                            "File is smaller than 300 bytes (empty video clip) - skipping download"
-                        )
-                        client.files_skipped += 1
-                        return
-
-                    with open(filename, "wb") as fp:
-                        for chunk in response.iter_content(None):
-                            cur_bytes += len(chunk)
-                            fp.write(chunk)
-                            # TODO
-                            # done = int(50 * cur_bytes / total_bytes)
-                            # sys.stdout.write("\r[%s%s] %sps" % ('=' * done, ' ' * (50-done),
-                            #   format_bytes(cur_bytes//(time.monotonic() - start))))
-                            # print('')
-
-                elapsed = time.monotonic() - start
-                logging.info(
-                    f"Download successful after {int(elapsed)}s ({format_bytes(cur_bytes)}, "
-                    f"{format_bytes(int(cur_bytes // elapsed))}ps)"
-                )
-                client.files_downloaded += 1
-                client.bytes_downloaded += cur_bytes
 
         except requests.exceptions.RequestException as request_exception:
             # clean up
