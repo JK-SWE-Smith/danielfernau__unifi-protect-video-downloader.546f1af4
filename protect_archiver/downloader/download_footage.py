@@ -21,8 +21,6 @@ def download_footage(
     disable_alignment: bool = False,
     disable_splitting: bool = False,
 ) -> None:
-    # make camera name safe for use in file name
-    camera_name_fs_safe = make_camera_name_fs_safe(camera)
 
     logging.info(f"Downloading footage for camera '{camera.name}' ({camera.id})")
 
@@ -43,7 +41,6 @@ def download_footage(
 
         # start and end time of the video segment to be downloaded
         js_timestamp_range_start = int(interval_start.timestamp() * 1e3)
-        js_timestamp_range_end = int(interval_end.timestamp() * 1e3)
 
         # support selection between local time zone and UTC for file names
         interval_start_tz = (
@@ -70,9 +67,6 @@ def download_footage(
         if bool(client.touch_files) and not path.exists(filename):
             logging.debug(f"Argument '--touch-files' is present. Creating file at {filename}")
             open(filename, "a").close()
-
-        # build video export query
-        video_export_query = f"/video/export?camera={camera.id}&start={js_timestamp_range_start}&end={js_timestamp_range_end}"
 
         # download the file
         download_file(client, video_export_query, filename)
