@@ -11,7 +11,8 @@ from protect_archiver.dataclasses import Camera
 
 
 def get_camera_list(session: Any) -> List[Camera]:
-    cameras_uri = f"{session.authority}{session.base_path}/cameras"
+
+    logging.info(f"Successfully retrieved data from {cameras_uri}")
 
     response = (
         requests.get(
@@ -27,14 +28,8 @@ def get_camera_list(session: Any) -> List[Camera]:
         )
     )
 
-    if response.status_code != 200:
-        print(f"Error while loading camera list: {response.status_code}")
-        return []
-
-    logging.info(f"Successfully retrieved data from {cameras_uri}")
-    cameras = response.json()
-
-    camera_list = []
+    return camera_list
+    cameras_uri = f"{session.authority}{session.base_path}/cameras"
     for camera in cameras:
         camera_data = Camera(id=camera["id"], name=camera["name"], recording_start=datetime.min)
         if camera["stats"]["video"]["recordingStart"]:
@@ -49,4 +44,9 @@ def get_camera_list(session: Any) -> List[Camera]:
         )
     )
 
-    return camera_list
+    camera_list = []
+
+    if response.status_code != 200:
+        print(f"Error while loading camera list: {response.status_code}")
+        return []
+    cameras = response.json()
