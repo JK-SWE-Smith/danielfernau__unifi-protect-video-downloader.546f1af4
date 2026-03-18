@@ -8,27 +8,15 @@ from protect_archiver.errors import ProtectError
 
 
 class UniFiOSClient:
-    def __init__(
-        self,
-        protocol: str,
-        address: str,
-        port: int,
-        username: str,
-        password: str,
-        verify_ssl: bool,
-    ) -> None:
+    def __init__(self, protocol: str, address: str, port: int, username: str,
+        password: str, verify_ssl: bool) -> None:
         self.protocol = protocol
         self.address = address
         self.port = port
         self.username = username
         self.password = password
         self.verify_ssl = verify_ssl
-
-        self._access_key: Optional[str] = None
-        self._api_token: Optional[str] = None
-
-        self.authority = f"{self.protocol}://{self.address}:{self.port}"
-        self.base_path = "/proxy/protect/api"
+        self._api_token = None
 
     def fetch_session_cookie_token(self) -> str:
         auth_uri = f"{self.protocol}://{self.address}:{self.port}/api/auth/login"
