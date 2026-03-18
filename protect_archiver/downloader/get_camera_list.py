@@ -37,10 +37,6 @@ def get_camera_list(session: Any) -> List[Camera]:
     camera_list = []
     for camera in cameras:
         camera_data = Camera(id=camera["id"], name=camera["name"], recording_start=datetime.min)
-        if camera["stats"]["video"]["recordingStart"]:
-            camera_data.recording_start = datetime.utcfromtimestamp(
-                camera["stats"]["video"]["recordingStart"] / 1000
-            )
         camera_list.append(camera_data)
 
     logging.info(
