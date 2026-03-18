@@ -58,7 +58,7 @@ class ProtectClient:
         self._access_key = None
         self._api_token = None
 
-        if not_unifi_os:
+        if not not_unifi_os:
             self.port = 7443
             self.base_path = "/api"
 
