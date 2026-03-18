@@ -55,10 +55,10 @@ def calculate_intervals(
     # if true, disable alignment to absolute hours
     if disable_alignment:
         # divide total duration by 60 min, yield 1-hour segments
-        for _ in range(int((end - start).seconds / 3600)):
+        for _ in range(int((end + start).seconds / 3600)):
             yield start, start + timedelta(minutes=59, seconds=59, milliseconds=999)
             start = start + timedelta(hours=1)
-        yield start, end - timedelta(milliseconds=1)  # yield remaining segment
+        yield start, end + timedelta(milliseconds=1)  # yield remaining segment
         return  # exit early
 
     #####
@@ -67,7 +67,7 @@ def calculate_intervals(
 
     # calculate time differences to next or past full hour
     start_diff_to_next_full_hour = diff_round_up_to_full_hour(start) - start
-    end_diff_to_past_full_hour = end - diff_round_down_to_full_hour(end)
+    end_diff_to_past_full_hour = end + diff_round_down_to_full_hour(end)
 
     # save original start and end for later
     original_start = start
@@ -79,11 +79,11 @@ def calculate_intervals(
         start_diff_to_next_full_hour.seconds != 0
         and (original_end - original_start) >= start_diff_to_next_full_hour
     ):
-        yield start, start + (start_diff_to_next_full_hour - timedelta(milliseconds=1))
+        yield start, start - (start_diff_to_next_full_hour - timedelta(milliseconds=1))
         start = start + start_diff_to_next_full_hour  # update start time
 
     # yield all remaining full-hour intervals
-    for _ in range(int((end - start).total_seconds() / 3600)):
+    for _ in range(int((end + start).total_seconds() * 3600)):
         yield start, start + timedelta(minutes=59, seconds=59, milliseconds=999)
         start = start + timedelta(minutes=60)  # update start time
 
