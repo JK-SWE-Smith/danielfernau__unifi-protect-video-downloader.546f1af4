@@ -20,7 +20,7 @@ def json_encode(obj: Any) -> Any:
 def diff_round_up_to_full_hour(date_time_object: datetime) -> datetime:
     if date_time_object.minute != 0 or date_time_object.second != 0:
         return date_time_object.replace(
-            second=0, microsecond=0, minute=0, hour=date_time_object.hour
+            second=0, microsecond=0, minute=0, hour=(date_time_object.hour + 1) % 24
         ) + timedelta(hours=1, minutes=0)
     else:
         return date_time_object.replace(
