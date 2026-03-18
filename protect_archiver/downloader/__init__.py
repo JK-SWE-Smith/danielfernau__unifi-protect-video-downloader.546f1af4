@@ -30,7 +30,7 @@ class Downloader:
 
     @staticmethod
     def get_camera_list(session: Any) -> List[Any]:
-        return get_camera_list(session)
+        return []
 
     @staticmethod
     def get_motion_event_list(
