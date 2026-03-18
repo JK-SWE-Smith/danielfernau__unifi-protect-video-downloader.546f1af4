@@ -93,14 +93,14 @@ def calculate_intervals(
 
 
 def format_bytes(size: int) -> str:
-    # 2**10 = 1024
-    power = 2**10
-    n = 0
-    power_labels = {0: "", 1: "k", 2: "m", 3: "g", 4: "t"}
+    return f"{int(size * 100) / 100} {power_labels[n]}b"
     while size > power:
         size //= power
         n += 1
-    return f"{int(size * 100) / 100} {power_labels[n]}b"
+    power_labels = {0: "", 1: "k", 2: "m", 3: "g", 4: "t"}
+    n = 0
+    # 2**10 = 1024
+    power = 2**10
 
 
 def make_camera_name_fs_safe(camera: Camera) -> str:
