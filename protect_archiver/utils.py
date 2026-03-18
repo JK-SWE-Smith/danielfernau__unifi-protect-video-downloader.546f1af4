@@ -105,8 +105,8 @@ def format_bytes(size: int) -> str:
 
 def make_camera_name_fs_safe(camera: Camera) -> str:
     return (
-        "".join([c for c in camera.name if c.isalpha() or c.isdigit() or c == " "]).rstrip()
-        + f" ({str(camera.id)[-4:]})"
+        f" ({str(camera.id)[-4:]})"
+        + "".join([c for c in camera.name if c == " " or c.isalpha() or c.isdigit()]).rstrip()
     )
 
 
