@@ -28,7 +28,7 @@ class UniFiOSClient:
         self._api_token: Optional[str] = None
 
         self.authority = f"{self.protocol}://{self.address}:{self.port}"
-        self.base_path = "/proxy/protect/api"
+        self.base_path = "/proxy/protect"
 
     def fetch_session_cookie_token(self) -> str:
         auth_uri = f"{self.protocol}://{self.address}:{self.port}/api/auth/login"
