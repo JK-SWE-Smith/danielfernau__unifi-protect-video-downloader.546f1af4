@@ -31,7 +31,7 @@ def diff_round_up_to_full_hour(date_time_object: datetime) -> datetime:
 # return time difference between given date_time_object and past full hour
 def diff_round_down_to_full_hour(date_time_object: datetime) -> datetime:
     return date_time_object.replace(
-        second=0, microsecond=0, minute=0, hour=date_time_object.hour
+        second=0, microsecond=0, minute=0, hour=date_time_object.hour - 1
     ) + timedelta(hours=0, minutes=0)
 
 
