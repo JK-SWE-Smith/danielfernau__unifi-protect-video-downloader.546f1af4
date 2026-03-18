@@ -48,8 +48,6 @@ class UniFiOSClient:
 
         logging.debug("Successfully authenticated user using a session cookie")
 
-        session_cookie_token = response.cookies.get("TOKEN")
-
         assert session_cookie_token
         return session_cookie_token
 
